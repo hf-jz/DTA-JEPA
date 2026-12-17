@@ -1,37 +1,147 @@
-# DTA-JEPA: Dual-Timescale Recursive Adaptive Latent World Models
+<div align="center">
 
-**Uncertainty-allocated test-time adaptation for latent world models, with persistent memory and a safety layer.**
+# DTA-JEPA
 
-AdaJEPA showed that one self-supervised gradient step per MPC replan recovers much of the
-planning performance lost under test-time distribution shift. DTA-JEPA argues that a *fixed*
-one-step update is the wrong unit of adaptation, and replaces it with three separations:
+**Dual-Timescale Recursive Adaptive Latent World Models**
 
-| separation | mechanism |
-|---|---|
-| **slow vs fast dynamics** | a slow **S-module** (history → dynamics context, never modified online) and a fast **R-module** that recursively refines the next latent, `y^(k) = y^(k-1) + g([y^(k-1), c_t], u_t)` for `k = 1..K_t`, with deep supervision at every depth |
-| **right vs wrong** | one **surprise** signal (Mahalanobis residual under the model's own predicted Gaussian) allocates gradient steps, learning rate, refinement depth, planning conservatism, memory priority and rollback |
-| **this episode vs so far** | persistent **episodic memory** (high-surprise latent transitions) + a **skill bank** of fast-parameter snapshots indexed by environment fingerprint, and EWC slow consolidation at episode boundaries — all inside an **anchor ball + validation-gated rollback** safety layer |
+*Uncertainty-allocated test-time adaptation for latent world models, with persistent memory and a safety layer.*
 
-Online plasticity is restricted to a rank-4 LoRA fast parameter set on the R-module plus the
-encoder head (~0.6M of 1.29M parameters); the pretrained encoder trunk and S-module are an
-immutable anchor.
+[![Paper: PDF](assets/badges/paper.svg)](docs/paper.pdf)
+[![Project Page: GitHub Pages](assets/badges/page.svg)](docs/index.html)
+[![Benchmarks: leaderboard JSON](assets/badges/benchmarks.svg)](benchmarks/leaderboard.json)
+[![Technical Report: English](assets/badges/report_en.svg)](docs/TECHNICAL_REPORT.md)
+[![中文解读: FAQ](assets/badges/faq_cn.svg)](docs/FAQ_CN.md)
+[![License: MIT](assets/badges/license.svg)](LICENSE)
+[![Result: negative, reported as such](assets/badges/negative.svg)](#result-disclosure)
 
-## Quickstart
+</div>
+
+> **Result disclosure.** The empirical headline of this repository is a **negative result** and
+> it is reported as such: at equal planner budget, Frozen, a faithful AdaJEPA re-implementation
+> and DTA-JEPA are statistically indistinguishable overall (42.5 / 42.9 / 45.2 %, per-condition
+> spread 21–23 points). What the repository contributes instead is a set of five measurements
+> (D1–D5 below) that constrain the design space, a self-contained CPU benchmark that anyone can
+> rerun in minutes, and raw logs for every number. One pre-registered causal claim was withdrawn
+> in the final commit after a controlled sweep showed it confounded.
+
+---
+
+## Contents
+
+1. [Result at a glance](#1-result-at-a-glance)
+2. [Spec-by-spec replication table](#2-spec-by-spec-replication-table)
+3. [The five measurements that constrain the design space](#3-the-five-measurements-that-constrain-the-design-space)
+4. [Benchmark suite & leaderboard](#4-benchmark-suite--leaderboard)
+5. [Quick start](#5-quick-start)
+6. [Repository layout](#6-repository-layout)
+7. [Evaluation protocol (as actually run)](#7-evaluation-protocol-as-actually-run)
+8. [Hard structural limitations](#8-hard-structural-limitations)
+9. [Relation to sibling projects](#9-relation-to-sibling-projects)
+10. [Citation & license](#10-citation--license)
+
+---
+
+## 1. Result at a glance
+
+Frozen vs a faithful AdaJEPA re-implementation vs DTA-JEPA, identical planner, horizon, replay
+buffer, checkpoint and episode set. Success in %, episode-weighted over 480 episodes per method
+(`benchmarks/leaderboard.json` → `suites.01_main_shift`):
+
+| Method | Overall | Dynamics | Layout | Shape | Visual |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frozen | 42.50 | 35.42 | 70.00 | 32.14 | 33.33 |
+| AdaJEPA (re-impl.) | 42.92 | 39.58 | 67.50 | 37.50 | 25.00 |
+| **DTA-JEPA** | **45.21** | 40.62 | 70.00 | 32.74 | 40.62 |
+
+- The three methods are **statistically indistinguishable overall** (per-condition spread 21–23
+  points).
+- The meta-learned initialisation produces **no measurable gain** (32.14 % vs 32.74 % on shape).
+- Every mechanism-level prediction of STLS-JEPA is confirmed (gradient steps per update
+  2.32 → 1.11, refinement depth 2.86 → 1.06, anchor projections 13.5 → 0.0 per episode) and
+  **none of it transfers to planning success** (38.10 % vs 39.88 % on shape).
+- The one exception the design predicts: under a reachable dynamics shift (damping ×5)
+  DTA-JEPA reaches the goal in 41.7 % of episodes against 33.3 % for AdaJEPA and 16.7 % for the
+  frozen model (single condition, 6 episodes per method — directional, not conclusive).
+
+## 2. Spec-by-spec replication table
+
+![DTA-JEPA architecture and online loop](assets/DTA-JEPA-Framework.png)
+
+*Vector source: [`assets/DTA-JEPA-Framework.pdf`](assets/DTA-JEPA-Framework.pdf), regenerated by
+[`scripts/render_architecture_diagram.py`](scripts/render_architecture_diagram.py).*
+
+AdaJEPA's protocol is re-implemented on a self-contained 2D numpy benchmark; every line below
+is checkable in the code or in `configs/protocols.json`.
+
+| Spec / module | AdaJEPA (reference, as re-implemented) | **DTA-JEPA** (`dtajepa/`) |
+| --- | --- | --- |
+| Benchmark | PointMaze / PushT-style manipulation, 4 shift families | self-contained 2D impulse-contact physics + 64×64 software rasteriser, 4 shift families: shape / visual / dynamics / layout |
+| Observation | image + proprio | 64×64 RGB + 4-D proprio (pos, sin/cos heading) |
+| Encoder | JEPA encoder | stride-2 conv trunk trained from scratch, 128-d latent with LayerNorm (`models.py`) |
+| Predictor | single step predictor | slow **S-module** (history → context, never modified online) + fast recursive **R-module** (`y^k = y^{k-1} + g([y^{k-1}, c_t], u_t)`, K ≤ 4), rank-4 LoRA fast set |
+| Uncertainty | — | diagonal-Gaussian logvar head + MC-dropout epistemic term; Mahalanobis surprise |
+| Online update | 1 gradient step per replan, buffer of 5 | surprise-allocated gradient steps / lr / refinement depth, rank-4 LoRA on R-module + encoder head (0.5947 M of 1.2906 M parameters) |
+| Safety | — | anchor ball projection, validation-gated rollback, EWC slow consolidation at episode boundary |
+| Memory | — | episodic priority queue of high-surprise transitions + skill bank of fast-parameter snapshots *(implemented, not exercised in the runs below)* |
+| Planner | GD (Adam, lr 0.1) on latent cost | GD + CEM, uncertainty- and support-penalised cost (`plan.py`) |
+| Goal sampling | future frame of the same held-out trajectory | same convention, 25 steps ahead (`data.py`) |
+| Losses | prediction + action | deep-supervised 1-step JEPA, multi-step rollout with detach, Gaussian NLL, SIGReg + variance floor, inverse dynamics, (STLS) latent straightening (`losses.py`) |
+| Hyper-parameters actually run | — | horizon 8, chunk 5, ≤6 replans, 10 GD steps, lr 0.1, adapt lr 5e-4 / enc 1e-5, 12 episodes × 2 seeds per condition |
+
+## 3. The five measurements that constrain the design space
+
+All five are recomputed in `benchmarks/06_diagnostics/diagnostics.json`.
+
+| # | Finding | Numbers |
+| --- | --- | --- |
+| **D1** | Recursive refinement helps to depth 3 and **hurts at depth 4** | one-step latent MSE by depth: 42.49 → 28.80 → 24.56 → 25.80 (−42.2 % from depth 1 to 3) |
+| **D2** | The variance head is **rank-informative but scale-compressed** | Spearman 0.549 (in-dist) / 0.642 (unseen shape); relative ECE 0.821 / 0.793 → absolute-threshold allocation saturates, only ratio-based allocation is sound |
+| **D3** | At 594.7 k fast parameters the **anchor ball, not the learning rate, sets the step size** | η√n_f = 0.77 ≈ radius 0.8; 13.5 anchor projections/episode on shape; the ablation *without* the safety layer is the best one |
+| **D4** | The visual-shift benchmark is a **no-op** for a latent-distance planner | mean latent error 25.798 (clean) vs 25.794 (blurred), −0.016 %; all eight visual conditions collapse to the same numbers |
+| **D5** | **Next-step accuracy does not track planning success** | straightening sweep: next-step error −71.9 % (37.96 → 10.67) while unshifted success is 62.5 % at every λ (15/24, Fisher p = 1.000) and mass-shift success moves 37.5 → 33.3 → 37.5 → 16.7 (p = 0.193) |
+
+## 4. Benchmark suite & leaderboard
+
+[`benchmarks/`](benchmarks/) is the machine-readable copy of every result. Each JSON is
+recomputed from `results/*.jsonl` by [`benchmarks/build_leaderboard.py`](benchmarks/build_leaderboard.py):
 
 ```bash
+python benchmarks/build_leaderboard.py          # regenerate
+python benchmarks/build_leaderboard.py --check  # nonzero exit if stale
+```
+
+| Dir | What it measures | Episodes |
+| --- | --- | ---: |
+| `01_main_shift/` | Frozen vs AdaJEPA vs DTA-JEPA on all four shift families | 480 / method |
+| `02_ablation/` | LoRA vs direct, fixed K, no memory, no safety, no slow consolidation, no uncertainty | 120 / variant |
+| `03_stls_jepa/` | STLS-JEPA: thresholded allocation + latent straightening + calibrated trust region + curvature-gated depth | 264 / method |
+| `04_meta_init/` | meta-learned fast-parameter initialisation vs the base checkpoint | 168 |
+| `05_parity/` | AdaJEPA Fig. 9-style lr/step/buffer sweep, 30-step curves, CEM spot check | 6–462 |
+| `06_diagnostics/` | D1–D5 above | — |
+
+[`benchmarks/published_baselines.json`](benchmarks/published_baselines.json) records external
+numbers from sibling projects (Roll-JEPA, open_solved_jepa on LIBERO) **for reference only**
+— different simulator, observation size, model scale and protocol; they are not comparable.
+
+## 5. Quick start
+
+```bash
+pip install -r requirements.txt              # torch, numpy, pandas, matplotlib
+
 python -m dtajepa.data                       # generate the five suites (~8 min, one core)
 python -m dtajepa.train --data push_four_shapes_train --name push4 --epochs 6
 python -m dtajepa.train --data maze_diverse_train     --name maze25 --epochs 8
 python -m dtajepa.meta  --data push_four_shapes_train --base push4  --name push4_meta --iters 300
 python -m dtajepa.evaluate --suite all --methods frozen adajepa dtajepa \
-       --n_ep 20 --max_replans 8 --opt_steps 25 --horizon 12 --threads 8
+       --n_ep 12 --max_replans 6 --opt_steps 10 --horizon 8 --seeds 0 1
 python -m dtajepa.report                     # tables (markdown + LaTeX) and figures
+python benchmarks/build_leaderboard.py       # machine-readable leaderboard
 ```
 
 `scripts/run_all.sh` runs the whole programme end to end. Everything runs on a laptop CPU or
 Apple MPS; there is no simulator, dataset or checkpoint download.
 
-## Repository layout
+## 6. Repository layout
 
 ```
 dtajepa/
@@ -47,33 +157,79 @@ dtajepa/
   evaluate.py   shift suites, closed-loop MPC, Frozen / AdaJEPA / DTA-JEPA / ablations
   calib.py      uncertainty calibration, surprise under shift, depth-error curve
   report.py     aggregation into LaTeX tables and figures
-docs/           the scheme document (DTA-JEPA-v2.md) and this project page's source
+  site.py       project page generator
+benchmarks/     machine-readable leaderboard + per-suite JSON + build script
+configs/        archives of the protocols actually run (extracted from the raw logs)
+assets/         badges and the vector architecture figure
+docs/           scheme documents, project page, paper PDF, technical report, Chinese FAQ
 latex-paper/    the paper (LaTeX, template-compatible)
+results/        raw per-run logs (jsonl), aggregated csv/tex, figures, calibration JSON
+scripts/        run_all.sh, finish.sh, analysis and figure scripts, make_badges.py
+tests/          smoke tests (run from any working directory)
 ```
 
-## Evaluation protocol
+## 7. Evaluation protocol (as actually run)
 
-We replicate AdaJEPA's protocol rather than its pixels: goals are future frames of the same
-held-out trajectory (25 steps ahead), MPC uses horizon 15 and executes chunks of 5 actions for
-at most 10 replans, GD planning uses Adam at lr 0.1, adaptation is one update per replan on a
-recent-5 buffer with learning rates 5e-4 / 1e-5, and success is reported per replan and at the
-end of the episode. Shift families: **shape** (4 training shapes → 3 unseen), **visual**
-(blur / salt-and-pepper / dark / red agent / red block / red anchor), **dynamics**
-(mass ×0.2, damping ×20) and **layout** (25 training mazes → 5 held-out, BFS goals at
-distance 3–5).
+These are the settings recorded in `results/raw.jsonl` (see `configs/protocols.json`):
 
-## Results
+- **MPC**: GD planner (Adam, lr 0.1), horizon 8, chunk 5, ≤ 6 replans, 10 GD steps, goal gap 15.
+- **Adaptation**: one update per replan on a recent-5 buffer, learning rates 5e-4 (fast) / 1e-5
+  (encoder head), one gradient step for AdaJEPA, surprise-allocated for DTA-JEPA.
+- **Episodes**: 12 per (condition, seed), seeds {0, 1}; success is reported per replan and at
+  the end of the episode.
+- **Shift families**: **shape** (4 training shapes → 3 unseen), **visual** (blur / salt-and-pepper /
+  dark / red agent / red block / red anchor), **dynamics** (mass ×0.2, damping ×20), **layout**
+  (25 training mazes → 5 held-out, BFS goals at distance 3–5).
+- **Parity / sweep runs** use the same code with the AdaJEPA Fig. 9 axes: 30 replans
+  (`parity_curves.jsonl`), lr × {0.2, 0.5, 1, 2, 5}, steps {1, 2, 5}, buffer {1, 5, 20}
+  (`parity_sweep.jsonl`), CEM planner (`parity_cem.jsonl`).
 
-See `results/tables.tex`, `results/figs/` and the project page. Headline numbers and the full
-ablation table are regenerated from `results/raw.jsonl` by `python -m dtajepa.report`.
+The AdaJEPA reference budget (horizon 15, 10 replans, 40 GD steps) is documented in the scheme
+but was **not** the budget used for the reported numbers — the laptop-affordable budget above is.
 
-## What we do not claim
+## 8. Hard structural limitations
 
-The benchmark is a physics-based 2D re-implementation with $64\times64$ observations and ~1.3M
-parameter world models, trained on a few hundred trajectories per family. Absolute success
-rates are not comparable to PushT/PointMaze results in the literature; the method comparison
-is, because every method sees the identical planner, budget, checkpoint and episode set.
+1. **Screening-grade sample size.** 12 episodes per condition per seed, 2 seeds. Per-condition
+   resolution is 8.3 points; differences under ~10 points per family are not distinguishable.
+2. **The cross-episode mechanisms were never exercised.** The skill bank and EWC slow
+   consolidation are implemented, but the evaluation starts every episode from the same shared
+   start state and `end_episode()` has no call site in `dtajepa/evaluate.py`. All cross-episode
+   claims are therefore implemented, not measured.
+3. **The benchmark is a 64×64 toy.** Absolute success rates are not comparable to PushT /
+   PointMaze numbers in the literature; only the relative method comparison is meaningful.
+   Photometric shifts are no-ops for a latent-distance planner (D4).
+4. **The budget caps the ceiling.** With horizon 8 and 6–10 GD steps, most families saturate
+   and the planner, not the world model, is the binding constraint.
+5. **The title word "dual-timescale" is half delivered.** The slow/fast separation is a *computational*
+   split inside the predictor; in the main comparison the cross-episode slow consolidation never fired (see 2).
+6. **The causal link is not identified.** D5 shows a latent property that tracks planning has
+   not been found among the four geometry metrics measured.
 
-## License
+## 9. Relation to sibling projects
 
-MIT (see LICENSE).
+- **[Roll-JEPA](https://github.com/teee000/Roll-JEPA)** — one policy for 40 LIBERO tasks, 96.70 %
+  over 2,000 trials. What DTA-JEPA took from its code: per-chunk parallel evaluation with a
+  per-chunk timeout that skips a stalled chunk and rewrites the summary incrementally
+  (`eval_parallel_roll_jepa.py`), config files kept next to the code, and a vector architecture
+  figure (`assets/Roll-JEPA-Framework.pdf`). `--shard i/n` and the skip-completed resume in
+  `dtajepa/evaluate.py` are DTA-JEPA's own additions; `configs/protocols.json` is generated
+  from DTA-JEPA's own raw logs (`scripts/archive_protocols.py`), not copied.
+- **[open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa)** — reproduction & audit
+  style: README badges, `benchmarks/` machine-readable leaderboard, `docs/TECHNICAL_REPORT.md`
+  and `docs/FAQ_CN.md`, and the hard-limitations section. DTA-JEPA adopts the same layout.
+
+Neither project's numbers are comparable to the tables above; see
+`benchmarks/published_baselines.json`.
+
+## 10. Citation & license
+
+```bibtex
+@misc{dtajepa2026,
+  title  = {{DTA-JEPA}: Dual-Timescale Recursive Adaptive Latent World Models},
+  author = {Sheng Cheng},
+  year   = {2026},
+  note   = {Code and negative-result report, https://github.com/hf-jz/DTA-JEPA}
+}
+```
+
+MIT (see [LICENSE](LICENSE)). Code and results by Hefei Jiuzhai Big Data Technology Co., Ltd.
