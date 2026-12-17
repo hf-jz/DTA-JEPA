@@ -5,11 +5,12 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, "/Users/sheng/LLM/DTA-JEPA")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 from dtajepa.envs import MazeEnv, PushEnv, corrupt
 from dtajepa.sim import OOD_SHAPES, TRAIN_SHAPES, maze_layout
 
-OUT = "/Users/sheng/LLM/DTA-JEPA/scratch"
+OUT = os.path.join(ROOT, "scratch")
 os.makedirs(OUT, exist_ok=True)
 
 

@@ -438,6 +438,13 @@ def suite_specs(suite, ckpt_push="push4", ckpt_maze="maze25", goal_gap=D.GOAL_GA
     return specs
 
 
+def _shard_of(key, n):
+    """Stable shard index for a (suite, label, method, seed) key; independent of the done set."""
+    import hashlib
+    h = hashlib.md5("|".join(map(str, key)).encode()).hexdigest()
+    return int(h, 16) % n
+
+
 def attach_builders(specs, min_move=0.06):
     layouts = np.load(os.path.join(D.DATA, "maze_layouts.npz"))
     for s in specs:
@@ -482,6 +489,13 @@ def main():
     ap.add_argument("--cem_iter", type=int, default=10)
     ap.add_argument("--cem_elite", type=int, default=20)
     ap.add_argument("--out", default="results/raw.jsonl")
+    ap.add_argument("--shard", default=None,
+                    help="run only this shard of the job list, 'index/n' (0 <= index < n); "
+                         "the partition is a stable hash of (suite,label,method,seed), so "
+                         "shards can run in parallel processes or one after another")
+    ap.add_argument("--no-resume", action="store_true",
+                    help="ignore the completed (suite,label,method,seed) keys already in --out "
+                         "and rerun them (default: skip keys already logged)")
     ap.add_argument("--verbose", action="store_true")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
@@ -512,12 +526,42 @@ def main():
     cfg.anchor_eps, cfg.val_tol, cfg.record_traj = 0.8, 0.05, a.record_traj
     out = os.path.join(ROOT, a.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
+
+    shard_idx, shard_n = 0, 1
+    if a.shard:
+        try:
+            i_s, n_s = a.shard.split("/")
+            shard_idx, shard_n = int(i_s), int(n_s)
+        except ValueError:
+            ap.error("--shard expects index/n, e.g. 0/4")
+        if not (0 <= shard_idx < shard_n):
+            ap.error("--shard index must satisfy 0 <= index < n")
+
+    done = set()
+    if os.path.exists(out) and not a.no_resume:
+        with open(out) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                done.add((r.get("suite"), r.get("label"), r.get("method"), r.get("seed")))
+    if done:
+        print(f"resume: {len(done)} completed runs already in {a.out}", flush=True)
+
     for seed in a.seeds:
         for cond in specs:
             for meth in a.methods:
+                key = (cond["suite"], cond["label"], meth, seed)
+                if key in done:
+                    continue
+                if shard_n > 1 and _shard_of(key, shard_n) != shard_idx:
+                    continue
                 res = run_condition(cond, meth, a.n_ep, seed, cfg, verbose=a.verbose)
                 with open(out, "a") as f:
                     f.write(json.dumps(res) + "\n")
+                    f.flush()
+                    os.fsync(f.fileno())
 
 
 if __name__ == "__main__":
