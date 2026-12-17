@@ -1,0 +1,27 @@
+{
+  "protocol": {
+    "planner": "gd",
+    "horizon": 8,
+    "opt_steps": 10,
+    "max_replans": 6,
+    "chunk": 5,
+    "goal_gap": 15,
+    "n_ep": 12,
+    "seeds": [
+      0,
+      1
+    ],
+    "n_runs": 14
+  },
+  "results": {
+    "dtajepa": {
+      "success_pct": 32.14,
+      "n_episodes": 168,
+      "n_runs": 14,
+      "by_family_pct": {
+        "shape": 32.14
+      }
+    }
+  },
+  "baseline_dtajepa_shape_pct": 32.74
+}

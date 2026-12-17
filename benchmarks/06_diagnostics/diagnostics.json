@@ -1,0 +1,226 @@
+{
+  "D1_depth_curve": {
+    "source": "results/calib_push.json: in_distribution.depth_curve",
+    "mse_by_depth": [
+      42.49326705932617,
+      28.797683715820312,
+      24.55952262878418,
+      25.797767639160156
+    ],
+    "drop_depth1_to_depth3_pct": 42.2,
+    "interpretation": "recursive refinement reduces one-step latent error to depth 3, degrades at depth 4"
+  },
+  "D2_variance_calibration": {
+    "source": "results/calib_push.json",
+    "in_distribution": {
+      "spearman": 0.549,
+      "ece_rel": 0.821,
+      "mean_err": 25.8,
+      "mean_var": 22.81
+    },
+    "unseen_shape": {
+      "spearman": 0.642,
+      "ece_rel": 0.793,
+      "mean_err": 21.69,
+      "mean_var": 21.72
+    },
+    "maze_in_distribution": {
+      "spearman": 0.791,
+      "ece_rel": 0.893
+    },
+    "interpretation": "variance is rank-informative (Spearman 0.55-0.64 on push) but scale-compressed (ECE 82%)"
+  },
+  "D3_anchor_and_controller": {
+    "source": "results/ablation.jsonl adapt_stats",
+    "path_fraction_of_wall": "results/raw.jsonl timing.adapt / wall",
+    "adapt_fraction_of_wall_pct": {
+      "frozen": 0.0,
+      "adajepa": 4.9,
+      "dtajepa": 18.01
+    },
+    "adapt_stats_ablation": {
+      "dtajepa_lora": {
+        "steps_per_update": 2.124,
+        "steps": 12.742,
+        "depth": 0.0,
+        "anchor_proj": 12.658,
+        "rollback": 0.192,
+        "surprise": 59.09,
+        "lr": 0.001
+      },
+      "dtajepa_nounc": {
+        "steps_per_update": 2.281,
+        "steps": 13.683,
+        "depth": 0.0,
+        "anchor_proj": 13.65,
+        "rollback": 0.075,
+        "surprise": 87.025,
+        "lr": 0.002
+      },
+      "dtajepa_nomem": {
+        "steps_per_update": 2.376,
+        "steps": 14.258,
+        "depth": 0.0,
+        "anchor_proj": 14.242,
+        "rollback": 0.058,
+        "surprise": 104.285,
+        "lr": 0.002
+      },
+      "dtajepa_nosafe": {
+        "steps_per_update": 2.358,
+        "steps": 14.15,
+        "depth": 0.0,
+        "anchor_proj": 0.0,
+        "rollback": 0.0,
+        "surprise": 105.211,
+        "lr": 0.002
+      },
+      "dtajepa_fixedk": {
+        "steps_per_update": 2.281,
+        "steps": 13.683,
+        "depth": 0.0,
+        "anchor_proj": 13.65,
+        "rollback": 0.075,
+        "surprise": 87.025,
+        "lr": 0.002
+      },
+      "dtajepa_noslow": {
+        "steps_per_update": 2.281,
+        "steps": 13.683,
+        "depth": 0.0,
+        "anchor_proj": 13.65,
+        "rollback": 0.075,
+        "surprise": 87.025,
+        "lr": 0.002
+      }
+    },
+    "adapt_stats_main": {
+      "adajepa": {
+        "steps_per_update": 1.0,
+        "steps": 10.05,
+        "depth": 0.0,
+        "anchor_proj": 0.0,
+        "rollback": 0.0,
+        "surprise": 68.448,
+        "lr": 0.001
+      },
+      "dtajepa": {
+        "steps_per_update": 2.198,
+        "steps": 21.694,
+        "depth": 0.0,
+        "anchor_proj": 21.592,
+        "rollback": 0.331,
+        "surprise": 87.266,
+        "lr": 0.002
+      }
+    }
+  },
+  "D4_benchmark_no_op": {
+    "source": "results/calib_push.json",
+    "mean_err_clean": 25.798,
+    "mean_err_blurred": 25.794,
+    "relative_change_pct": -0.016,
+    "interpretation": "blur is a no-op for the latent-distance planner: it sees the corruption in both current and goal frame"
+  },
+  "D5_straightening_sweep": {
+    "source": "results/geom/summary.json",
+    "rows": [
+      {
+        "tag": "mazeS00",
+        "lam": 0.0,
+        "ckpt": "mazeS00",
+        "dset": "maze_dyneval_default",
+        "n": 192,
+        "pred_err": 37.9551,
+        "pred_var": 24.1013,
+        "curv": 0.4938,
+        "sep": 0.1589,
+        "sep_over_curv": 0.3219,
+        "eff_dim": 15.5407,
+        "ju_norm": 0.001,
+        "lat_std": 0.9509,
+        "succ_default": 62.5,
+        "succ_lowMass": 37.5
+      },
+      {
+        "tag": "mazeS002",
+        "lam": 0.02,
+        "ckpt": "mazeS002",
+        "dset": "maze_dyneval_default",
+        "n": 192,
+        "pred_err": 22.0929,
+        "pred_var": 16.1466,
+        "curv": 1.3013,
+        "sep": 1.1225,
+        "sep_over_curv": 0.8626,
+        "eff_dim": 5.4327,
+        "ju_norm": 0.0012,
+        "lat_std": 0.9267,
+        "succ_default": 62.5,
+        "succ_lowMass": 33.3333
+      },
+      {
+        "tag": "mazeS01",
+        "lam": 0.1,
+        "ckpt": "mazeS01",
+        "dset": "maze_dyneval_default",
+        "n": 192,
+        "pred_err": 23.247,
+        "pred_var": 13.8661,
+        "curv": 1.1413,
+        "sep": 0.744,
+        "sep_over_curv": 0.6519,
+        "eff_dim": 4.268,
+        "ju_norm": 0.0012,
+        "lat_std": 0.905,
+        "succ_default": 62.5,
+        "succ_lowMass": 37.5
+      },
+      {
+        "tag": "mazeS05",
+        "lam": 0.5,
+        "ckpt": "mazeS05",
+        "dset": "maze_dyneval_default",
+        "n": 192,
+        "pred_err": 10.6728,
+        "pred_var": 7.8705,
+        "curv": 0.2027,
+        "sep": 0.2575,
+        "sep_over_curv": 1.2704,
+        "eff_dim": 4.9959,
+        "ju_norm": 0.0013,
+        "lat_std": 0.9087,
+        "succ_default": 62.5,
+        "succ_lowMass": 16.6667
+      }
+    ],
+    "sweep": {
+      "pred_err": [
+        37.9551,
+        22.0929,
+        23.247,
+        10.6728
+      ],
+      "lam": [
+        0.0,
+        0.02,
+        0.1,
+        0.5
+      ],
+      "pred_err_drop_pct": 71.9,
+      "succ_default": [
+        62.5,
+        62.5,
+        62.5,
+        62.5
+      ],
+      "succ_lowMass": [
+        37.5,
+        33.3333,
+        37.5,
+        16.6667
+      ]
+    },
+    "interpretation": "next-step error falls ~72% with the straightening weight while unshifted success stays 15/24 at every weight"
+  }
+}

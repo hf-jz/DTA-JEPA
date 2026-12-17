@@ -1,0 +1,801 @@
+{
+  "schema_version": "1.0",
+  "project": "DTA-JEPA",
+  "generated_by": "benchmarks/build_leaderboard.py",
+  "aggregation": "success_pct is the episode-weighted mean of per-run success over all runs of a method; n_episodes is the denominator",
+  "provenance": {
+    "01_main_shift/main_shift.json": "results/raw.jsonl",
+    "02_ablation/ablation.json": "results/ablation.jsonl",
+    "03_stls_jepa/stls.json": "results/stls_shape.jsonl + results/stls_dyn.jsonl",
+    "04_meta_init/meta.json": "results/meta.jsonl",
+    "05_parity/parity.json": "results/parity_curves.jsonl + parity_sweep.jsonl + parity_cem.jsonl",
+    "06_diagnostics/diagnostics.json": "results/calib_push.json + results/calib_maze.json + results/geom/summary.json + results/ablation.jsonl"
+  },
+  "suites": {
+    "01_main_shift": {
+      "protocol": {
+        "planner": "gd",
+        "horizon": 8,
+        "opt_steps": 10,
+        "max_replans": 6,
+        "chunk": 5,
+        "goal_gap": 15,
+        "n_ep": 12,
+        "seeds": [
+          0,
+          1
+        ],
+        "n_runs": 120
+      },
+      "reproduce_cmd": "python -m dtajepa.evaluate --suite all --methods frozen adajepa dtajepa --n_ep 12 --max_replans 6 --opt_steps 10 --horizon 8 --seeds 0 1",
+      "results": {
+        "adajepa": {
+          "success_pct": 42.92,
+          "n_episodes": 480,
+          "n_runs": 40,
+          "by_family_pct": {
+            "dyn": 39.58,
+            "layout": 67.5,
+            "shape": 37.5,
+            "visual": 25.0
+          }
+        },
+        "dtajepa": {
+          "success_pct": 45.21,
+          "n_episodes": 480,
+          "n_runs": 40,
+          "by_family_pct": {
+            "dyn": 40.62,
+            "layout": 70.0,
+            "shape": 32.74,
+            "visual": 40.62
+          }
+        },
+        "frozen": {
+          "success_pct": 42.5,
+          "n_episodes": 480,
+          "n_runs": 40,
+          "by_family_pct": {
+            "dyn": 35.42,
+            "layout": 70.0,
+            "shape": 32.14,
+            "visual": 33.33
+          }
+        }
+      }
+    },
+    "02_ablation": {
+      "protocol": {
+        "planner": "gd",
+        "horizon": 8,
+        "opt_steps": 10,
+        "max_replans": 6,
+        "chunk": 5,
+        "goal_gap": 15,
+        "n_ep": 12,
+        "seeds": [
+          0
+        ],
+        "n_runs": 60
+      },
+      "reproduce_cmd": "python -m dtajepa.evaluate --suite shape --methods dtajepa_fixedk dtajepa_lora dtajepa_nomem dtajepa_nosafe dtajepa_noslow dtajepa_nounc",
+      "results": {
+        "dtajepa_fixedk": {
+          "success_pct": 31.67,
+          "n_episodes": 120,
+          "n_runs": 10,
+          "by_family_pct": {
+            "dyn": 36.11,
+            "shape": 29.76
+          }
+        },
+        "dtajepa_lora": {
+          "success_pct": 34.17,
+          "n_episodes": 120,
+          "n_runs": 10,
+          "by_family_pct": {
+            "dyn": 36.11,
+            "shape": 33.33
+          }
+        },
+        "dtajepa_nomem": {
+          "success_pct": 32.5,
+          "n_episodes": 120,
+          "n_runs": 10,
+          "by_family_pct": {
+            "dyn": 38.89,
+            "shape": 29.76
+          }
+        },
+        "dtajepa_nosafe": {
+          "success_pct": 37.5,
+          "n_episodes": 120,
+          "n_runs": 10,
+          "by_family_pct": {
+            "dyn": 41.67,
+            "shape": 35.71
+          }
+        },
+        "dtajepa_noslow": {
+          "success_pct": 31.67,
+          "n_episodes": 120,
+          "n_runs": 10,
+          "by_family_pct": {
+            "dyn": 36.11,
+            "shape": 29.76
+          }
+        },
+        "dtajepa_nounc": {
+          "success_pct": 31.67,
+          "n_episodes": 120,
+          "n_runs": 10,
+          "by_family_pct": {
+            "dyn": 36.11,
+            "shape": 29.76
+          }
+        }
+      },
+      "adapt_stats": {
+        "dtajepa_lora": {
+          "steps_per_update": 2.124,
+          "steps": 12.742,
+          "depth": 0.0,
+          "anchor_proj": 12.658,
+          "rollback": 0.192,
+          "surprise": 59.09,
+          "lr": 0.001
+        },
+        "dtajepa_nounc": {
+          "steps_per_update": 2.281,
+          "steps": 13.683,
+          "depth": 0.0,
+          "anchor_proj": 13.65,
+          "rollback": 0.075,
+          "surprise": 87.025,
+          "lr": 0.002
+        },
+        "dtajepa_nomem": {
+          "steps_per_update": 2.376,
+          "steps": 14.258,
+          "depth": 0.0,
+          "anchor_proj": 14.242,
+          "rollback": 0.058,
+          "surprise": 104.285,
+          "lr": 0.002
+        },
+        "dtajepa_nosafe": {
+          "steps_per_update": 2.358,
+          "steps": 14.15,
+          "depth": 0.0,
+          "anchor_proj": 0.0,
+          "rollback": 0.0,
+          "surprise": 105.211,
+          "lr": 0.002
+        },
+        "dtajepa_fixedk": {
+          "steps_per_update": 2.281,
+          "steps": 13.683,
+          "depth": 0.0,
+          "anchor_proj": 13.65,
+          "rollback": 0.075,
+          "surprise": 87.025,
+          "lr": 0.002
+        },
+        "dtajepa_noslow": {
+          "steps_per_update": 2.281,
+          "steps": 13.683,
+          "depth": 0.0,
+          "anchor_proj": 13.65,
+          "rollback": 0.075,
+          "surprise": 87.025,
+          "lr": 0.002
+        }
+      }
+    },
+    "03_stls_jepa": {
+      "protocol": {
+        "planner": "gd",
+        "horizon": 8,
+        "opt_steps": 10,
+        "max_replans": 6,
+        "chunk": 5,
+        "goal_gap": 15,
+        "n_ep": 12,
+        "seeds": [
+          0,
+          1
+        ],
+        "n_runs": 88
+      },
+      "results": {
+        "adajepa": {
+          "success_pct": 30.68,
+          "n_episodes": 264,
+          "n_runs": 22,
+          "by_family_pct": {
+            "dyn": 17.71,
+            "shape": 38.1
+          }
+        },
+        "dtajepa": {
+          "success_pct": 31.82,
+          "n_episodes": 264,
+          "n_runs": 22,
+          "by_family_pct": {
+            "dyn": 17.71,
+            "shape": 39.88
+          }
+        },
+        "frozen": {
+          "success_pct": 31.82,
+          "n_episodes": 264,
+          "n_runs": 22,
+          "by_family_pct": {
+            "dyn": 17.71,
+            "shape": 39.88
+          }
+        },
+        "stls": {
+          "success_pct": 31.06,
+          "n_episodes": 264,
+          "n_runs": 22,
+          "by_family_pct": {
+            "dyn": 18.75,
+            "shape": 38.1
+          }
+        }
+      },
+      "adapt_stats": {
+        "adajepa": {
+          "steps_per_update": 1.0,
+          "steps": 9.273,
+          "depth": -1.0,
+          "anchor_proj": 0.0,
+          "rollback": 0.0,
+          "surprise": 50.095,
+          "lr": 0.001
+        },
+        "dtajepa": {
+          "steps_per_update": 2.241,
+          "steps": 20.314,
+          "depth": 2.757,
+          "anchor_proj": 20.034,
+          "rollback": 0.379,
+          "surprise": 62.438,
+          "lr": 0.002
+        },
+        "stls": {
+          "steps_per_update": 1.187,
+          "steps": 11.432,
+          "depth": 1.08,
+          "anchor_proj": 0.534,
+          "rollback": 0.405,
+          "surprise": 59.121,
+          "lr": 0.0
+        }
+      },
+      "adapt_stats_by_family": {
+        "shape": {
+          "adajepa": {
+            "steps_per_update": 1.0,
+            "steps": 6.0,
+            "depth": -1.0,
+            "anchor_proj": 0.0,
+            "rollback": 0.0,
+            "surprise": 36.965,
+            "lr": 0.001
+          },
+          "dtajepa": {
+            "steps_per_update": 2.322,
+            "steps": 13.935,
+            "depth": 2.862,
+            "anchor_proj": 13.494,
+            "rollback": 0.429,
+            "surprise": 54.901,
+            "lr": 0.002
+          },
+          "stls": {
+            "steps_per_update": 1.112,
+            "steps": 6.673,
+            "depth": 1.061,
+            "anchor_proj": 0.0,
+            "rollback": 0.274,
+            "surprise": 42.119,
+            "lr": 0.0
+          }
+        },
+        "dyn": {
+          "adajepa": {
+            "steps_per_update": 1.0,
+            "steps": 15.0,
+            "depth": -1.0,
+            "anchor_proj": 0.0,
+            "rollback": 0.0,
+            "surprise": 73.073,
+            "lr": 0.001
+          },
+          "dtajepa": {
+            "steps_per_update": 2.099,
+            "steps": 31.479,
+            "depth": 2.574,
+            "anchor_proj": 31.479,
+            "rollback": 0.292,
+            "surprise": 75.628,
+            "lr": 0.001
+          },
+          "stls": {
+            "steps_per_update": 1.317,
+            "steps": 19.76,
+            "depth": 1.114,
+            "anchor_proj": 1.469,
+            "rollback": 0.635,
+            "surprise": 88.876,
+            "lr": 0.0
+          }
+        }
+      },
+      "results_by_family": {
+        "shape": {
+          "adajepa": {
+            "success_pct": 38.1,
+            "n_episodes": 168,
+            "n_runs": 14,
+            "by_family_pct": {
+              "shape": 38.1
+            }
+          },
+          "dtajepa": {
+            "success_pct": 39.88,
+            "n_episodes": 168,
+            "n_runs": 14,
+            "by_family_pct": {
+              "shape": 39.88
+            }
+          },
+          "frozen": {
+            "success_pct": 39.88,
+            "n_episodes": 168,
+            "n_runs": 14,
+            "by_family_pct": {
+              "shape": 39.88
+            }
+          },
+          "stls": {
+            "success_pct": 38.1,
+            "n_episodes": 168,
+            "n_runs": 14,
+            "by_family_pct": {
+              "shape": 38.1
+            }
+          }
+        },
+        "dyn": {
+          "adajepa": {
+            "success_pct": 17.71,
+            "n_episodes": 96,
+            "n_runs": 8,
+            "by_family_pct": {
+              "dyn": 17.71
+            }
+          },
+          "dtajepa": {
+            "success_pct": 17.71,
+            "n_episodes": 96,
+            "n_runs": 8,
+            "by_family_pct": {
+              "dyn": 17.71
+            }
+          },
+          "frozen": {
+            "success_pct": 17.71,
+            "n_episodes": 96,
+            "n_runs": 8,
+            "by_family_pct": {
+              "dyn": 17.71
+            }
+          },
+          "stls": {
+            "success_pct": 18.75,
+            "n_episodes": 96,
+            "n_runs": 8,
+            "by_family_pct": {
+              "dyn": 18.75
+            }
+          }
+        }
+      },
+      "calibration": {
+        "calib_stls.json": {
+          "source": "closed_loop_frozen",
+          "n_updates": 1008,
+          "tau": 1.5459113951378824,
+          "q_mid": 1.2729941481592224,
+          "q_high": 2.4622698125693043,
+          "curv_mid": 354.48602294921875,
+          "mean_surprise_raw": 24.956219833521615,
+          "mean_ratio": 1.5459113951378824
+        },
+        "calib_stls_maze.json": {
+          "source": "closed_loop_frozen",
+          "n_updates": 1440,
+          "tau": 2.3591823753979764,
+          "q_mid": 1.2755702836693716,
+          "q_high": 2.256758329828781,
+          "curv_mid": 36.30100440979004,
+          "mean_surprise_raw": 54.723634667197864,
+          "mean_ratio": 2.3591823753979764
+        }
+      }
+    },
+    "04_meta_init": {
+      "protocol": {
+        "planner": "gd",
+        "horizon": 8,
+        "opt_steps": 10,
+        "max_replans": 6,
+        "chunk": 5,
+        "goal_gap": 15,
+        "n_ep": 12,
+        "seeds": [
+          0,
+          1
+        ],
+        "n_runs": 14
+      },
+      "results": {
+        "dtajepa": {
+          "success_pct": 32.14,
+          "n_episodes": 168,
+          "n_runs": 14,
+          "by_family_pct": {
+            "shape": 32.14
+          }
+        }
+      },
+      "baseline_dtajepa_shape_pct": 32.74
+    },
+    "05_parity": {
+      "parity_curves": {
+        "protocol": {
+          "planner": "gd",
+          "horizon": 8,
+          "opt_steps": 10,
+          "max_replans": 30,
+          "chunk": 5,
+          "goal_gap": 15,
+          "n_ep": 6,
+          "seeds": [
+            0
+          ],
+          "n_runs": 21
+        },
+        "results": {
+          "adajepa": {
+            "success_pct": 42.86,
+            "n_episodes": 42,
+            "n_runs": 7,
+            "by_family_pct": {
+              "shape": 42.86
+            }
+          },
+          "dtajepa": {
+            "success_pct": 33.33,
+            "n_episodes": 42,
+            "n_runs": 7,
+            "by_family_pct": {
+              "shape": 33.33
+            }
+          },
+          "frozen": {
+            "success_pct": 30.95,
+            "n_episodes": 42,
+            "n_runs": 7,
+            "by_family_pct": {
+              "shape": 30.95
+            }
+          }
+        }
+      },
+      "parity_sweep": {
+        "protocol": {
+          "planner": "gd",
+          "horizon": 8,
+          "opt_steps": 10,
+          "max_replans": 6,
+          "chunk": 5,
+          "goal_gap": 15,
+          "n_ep": 6,
+          "seeds": [
+            0
+          ],
+          "n_runs": 154
+        },
+        "results": {
+          "adajepa": {
+            "success_pct": 35.5,
+            "n_episodes": 462,
+            "n_runs": 77,
+            "by_family_pct": {
+              "shape": 35.5
+            }
+          },
+          "dtajepa": {
+            "success_pct": 35.28,
+            "n_episodes": 462,
+            "n_runs": 77,
+            "by_family_pct": {
+              "shape": 35.28
+            }
+          }
+        }
+      },
+      "parity_cem": {
+        "protocol": {
+          "planner": "cem",
+          "horizon": 8,
+          "opt_steps": 40,
+          "max_replans": 4,
+          "chunk": 5,
+          "goal_gap": 15,
+          "n_ep": 4,
+          "seeds": [
+            0
+          ],
+          "n_runs": 21
+        },
+        "results": {
+          "adajepa": {
+            "success_pct": 35.71,
+            "n_episodes": 28,
+            "n_runs": 7,
+            "by_family_pct": {
+              "shape": 35.71
+            }
+          },
+          "dtajepa": {
+            "success_pct": 39.29,
+            "n_episodes": 28,
+            "n_runs": 7,
+            "by_family_pct": {
+              "shape": 39.29
+            }
+          },
+          "frozen": {
+            "success_pct": 39.29,
+            "n_episodes": 28,
+            "n_runs": 7,
+            "by_family_pct": {
+              "shape": 39.29
+            }
+          }
+        }
+      }
+    },
+    "06_diagnostics": {
+      "D1_depth_curve": {
+        "source": "results/calib_push.json: in_distribution.depth_curve",
+        "mse_by_depth": [
+          42.49326705932617,
+          28.797683715820312,
+          24.55952262878418,
+          25.797767639160156
+        ],
+        "drop_depth1_to_depth3_pct": 42.2,
+        "interpretation": "recursive refinement reduces one-step latent error to depth 3, degrades at depth 4"
+      },
+      "D2_variance_calibration": {
+        "source": "results/calib_push.json",
+        "in_distribution": {
+          "spearman": 0.549,
+          "ece_rel": 0.821,
+          "mean_err": 25.8,
+          "mean_var": 22.81
+        },
+        "unseen_shape": {
+          "spearman": 0.642,
+          "ece_rel": 0.793,
+          "mean_err": 21.69,
+          "mean_var": 21.72
+        },
+        "maze_in_distribution": {
+          "spearman": 0.791,
+          "ece_rel": 0.893
+        },
+        "interpretation": "variance is rank-informative (Spearman 0.55-0.64 on push) but scale-compressed (ECE 82%)"
+      },
+      "D3_anchor_and_controller": {
+        "source": "results/ablation.jsonl adapt_stats",
+        "path_fraction_of_wall": "results/raw.jsonl timing.adapt / wall",
+        "adapt_fraction_of_wall_pct": {
+          "frozen": 0.0,
+          "adajepa": 4.9,
+          "dtajepa": 18.01
+        },
+        "adapt_stats_ablation": {
+          "dtajepa_lora": {
+            "steps_per_update": 2.124,
+            "steps": 12.742,
+            "depth": 0.0,
+            "anchor_proj": 12.658,
+            "rollback": 0.192,
+            "surprise": 59.09,
+            "lr": 0.001
+          },
+          "dtajepa_nounc": {
+            "steps_per_update": 2.281,
+            "steps": 13.683,
+            "depth": 0.0,
+            "anchor_proj": 13.65,
+            "rollback": 0.075,
+            "surprise": 87.025,
+            "lr": 0.002
+          },
+          "dtajepa_nomem": {
+            "steps_per_update": 2.376,
+            "steps": 14.258,
+            "depth": 0.0,
+            "anchor_proj": 14.242,
+            "rollback": 0.058,
+            "surprise": 104.285,
+            "lr": 0.002
+          },
+          "dtajepa_nosafe": {
+            "steps_per_update": 2.358,
+            "steps": 14.15,
+            "depth": 0.0,
+            "anchor_proj": 0.0,
+            "rollback": 0.0,
+            "surprise": 105.211,
+            "lr": 0.002
+          },
+          "dtajepa_fixedk": {
+            "steps_per_update": 2.281,
+            "steps": 13.683,
+            "depth": 0.0,
+            "anchor_proj": 13.65,
+            "rollback": 0.075,
+            "surprise": 87.025,
+            "lr": 0.002
+          },
+          "dtajepa_noslow": {
+            "steps_per_update": 2.281,
+            "steps": 13.683,
+            "depth": 0.0,
+            "anchor_proj": 13.65,
+            "rollback": 0.075,
+            "surprise": 87.025,
+            "lr": 0.002
+          }
+        },
+        "adapt_stats_main": {
+          "adajepa": {
+            "steps_per_update": 1.0,
+            "steps": 10.05,
+            "depth": 0.0,
+            "anchor_proj": 0.0,
+            "rollback": 0.0,
+            "surprise": 68.448,
+            "lr": 0.001
+          },
+          "dtajepa": {
+            "steps_per_update": 2.198,
+            "steps": 21.694,
+            "depth": 0.0,
+            "anchor_proj": 21.592,
+            "rollback": 0.331,
+            "surprise": 87.266,
+            "lr": 0.002
+          }
+        }
+      },
+      "D4_benchmark_no_op": {
+        "source": "results/calib_push.json",
+        "mean_err_clean": 25.798,
+        "mean_err_blurred": 25.794,
+        "relative_change_pct": -0.016,
+        "interpretation": "blur is a no-op for the latent-distance planner: it sees the corruption in both current and goal frame"
+      },
+      "D5_straightening_sweep": {
+        "source": "results/geom/summary.json",
+        "rows": [
+          {
+            "tag": "mazeS00",
+            "lam": 0.0,
+            "ckpt": "mazeS00",
+            "dset": "maze_dyneval_default",
+            "n": 192,
+            "pred_err": 37.9551,
+            "pred_var": 24.1013,
+            "curv": 0.4938,
+            "sep": 0.1589,
+            "sep_over_curv": 0.3219,
+            "eff_dim": 15.5407,
+            "ju_norm": 0.001,
+            "lat_std": 0.9509,
+            "succ_default": 62.5,
+            "succ_lowMass": 37.5
+          },
+          {
+            "tag": "mazeS002",
+            "lam": 0.02,
+            "ckpt": "mazeS002",
+            "dset": "maze_dyneval_default",
+            "n": 192,
+            "pred_err": 22.0929,
+            "pred_var": 16.1466,
+            "curv": 1.3013,
+            "sep": 1.1225,
+            "sep_over_curv": 0.8626,
+            "eff_dim": 5.4327,
+            "ju_norm": 0.0012,
+            "lat_std": 0.9267,
+            "succ_default": 62.5,
+            "succ_lowMass": 33.3333
+          },
+          {
+            "tag": "mazeS01",
+            "lam": 0.1,
+            "ckpt": "mazeS01",
+            "dset": "maze_dyneval_default",
+            "n": 192,
+            "pred_err": 23.247,
+            "pred_var": 13.8661,
+            "curv": 1.1413,
+            "sep": 0.744,
+            "sep_over_curv": 0.6519,
+            "eff_dim": 4.268,
+            "ju_norm": 0.0012,
+            "lat_std": 0.905,
+            "succ_default": 62.5,
+            "succ_lowMass": 37.5
+          },
+          {
+            "tag": "mazeS05",
+            "lam": 0.5,
+            "ckpt": "mazeS05",
+            "dset": "maze_dyneval_default",
+            "n": 192,
+            "pred_err": 10.6728,
+            "pred_var": 7.8705,
+            "curv": 0.2027,
+            "sep": 0.2575,
+            "sep_over_curv": 1.2704,
+            "eff_dim": 4.9959,
+            "ju_norm": 0.0013,
+            "lat_std": 0.9087,
+            "succ_default": 62.5,
+            "succ_lowMass": 16.6667
+          }
+        ],
+        "sweep": {
+          "pred_err": [
+            37.9551,
+            22.0929,
+            23.247,
+            10.6728
+          ],
+          "lam": [
+            0.0,
+            0.02,
+            0.1,
+            0.5
+          ],
+          "pred_err_drop_pct": 71.9,
+          "succ_default": [
+            62.5,
+            62.5,
+            62.5,
+            62.5
+          ],
+          "succ_lowMass": [
+            37.5,
+            33.3333,
+            37.5,
+            16.6667
+          ]
+        },
+        "interpretation": "next-step error falls ~72% with the straightening weight while unshifted success stays 15/24 at every weight"
+      }
+    }
+  }
+}

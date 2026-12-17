@@ -1,0 +1,420 @@
+{
+  "schema_version": "1.0",
+  "note": "Extracted from results/*.jsonl by scripts/archive_protocols.py; the logs are the ground truth.",
+  "files": {
+    "raw.jsonl": {
+      "n_runs": 120,
+      "methods": [
+        "adajepa",
+        "dtajepa",
+        "frozen"
+      ],
+      "suites": [
+        "dyn",
+        "layout",
+        "shape",
+        "visual"
+      ],
+      "checkpoints": [
+        "maze25",
+        "push4"
+      ],
+      "seeds": [
+        0,
+        1
+      ],
+      "settings": {
+        "planner": {
+          "gd": 120
+        },
+        "horizon": {
+          "8": 120
+        },
+        "opt_steps": {
+          "10": 120
+        },
+        "max_replans": {
+          "6": 66,
+          "15": 54
+        },
+        "chunk": {
+          "5": 120
+        },
+        "goal_gap": {
+          "15": 66,
+          "None": 54
+        },
+        "n_ep": {
+          "12": 120
+        }
+      }
+    },
+    "ablation.jsonl": {
+      "n_runs": 60,
+      "methods": [
+        "dtajepa_fixedk",
+        "dtajepa_lora",
+        "dtajepa_nomem",
+        "dtajepa_nosafe",
+        "dtajepa_noslow",
+        "dtajepa_nounc"
+      ],
+      "suites": [
+        "dyn",
+        "shape"
+      ],
+      "checkpoints": [
+        "maze25",
+        "push4"
+      ],
+      "seeds": [
+        0
+      ],
+      "settings": {
+        "planner": {
+          "gd": 60
+        },
+        "horizon": {
+          "8": 60
+        },
+        "opt_steps": {
+          "10": 60
+        },
+        "max_replans": {
+          "6": 60
+        },
+        "chunk": {
+          "5": 60
+        },
+        "goal_gap": {
+          "15": 42,
+          "None": 18
+        },
+        "n_ep": {
+          "12": 60
+        }
+      }
+    },
+    "stls_shape.jsonl": {
+      "n_runs": 56,
+      "methods": [
+        "adajepa",
+        "dtajepa",
+        "frozen",
+        "stls"
+      ],
+      "suites": [
+        "shape"
+      ],
+      "checkpoints": [
+        "push4s"
+      ],
+      "seeds": [
+        0,
+        1
+      ],
+      "settings": {
+        "planner": {
+          "gd": 56
+        },
+        "horizon": {
+          "8": 56
+        },
+        "opt_steps": {
+          "10": 56
+        },
+        "max_replans": {
+          "6": 56
+        },
+        "chunk": {
+          "5": 56
+        },
+        "goal_gap": {
+          "15": 56
+        },
+        "n_ep": {
+          "12": 56
+        }
+      }
+    },
+    "stls_dyn.jsonl": {
+      "n_runs": 32,
+      "methods": [
+        "adajepa",
+        "dtajepa",
+        "frozen",
+        "stls"
+      ],
+      "suites": [
+        "dyn"
+      ],
+      "checkpoints": [
+        "maze25s"
+      ],
+      "seeds": [
+        0,
+        1
+      ],
+      "settings": {
+        "planner": {
+          "gd": 32
+        },
+        "horizon": {
+          "8": 32
+        },
+        "opt_steps": {
+          "10": 32
+        },
+        "max_replans": {
+          "15": 32
+        },
+        "chunk": {
+          "5": 32
+        },
+        "goal_gap": {
+          "None": 32
+        },
+        "n_ep": {
+          "12": 32
+        }
+      }
+    },
+    "meta.jsonl": {
+      "n_runs": 14,
+      "methods": [
+        "dtajepa"
+      ],
+      "suites": [
+        "shape"
+      ],
+      "checkpoints": [
+        "push4_meta"
+      ],
+      "seeds": [
+        0,
+        1
+      ],
+      "settings": {
+        "planner": {
+          "gd": 14
+        },
+        "horizon": {
+          "8": 14
+        },
+        "opt_steps": {
+          "10": 14
+        },
+        "max_replans": {
+          "6": 14
+        },
+        "chunk": {
+          "5": 14
+        },
+        "goal_gap": {
+          "15": 14
+        },
+        "n_ep": {
+          "12": 14
+        }
+      }
+    },
+    "parity_curves.jsonl": {
+      "n_runs": 21,
+      "methods": [
+        "adajepa",
+        "dtajepa",
+        "frozen"
+      ],
+      "suites": [
+        "shape"
+      ],
+      "checkpoints": [
+        "push4"
+      ],
+      "seeds": [
+        0
+      ],
+      "settings": {
+        "planner": {
+          "gd": 21
+        },
+        "horizon": {
+          "8": 21
+        },
+        "opt_steps": {
+          "10": 21
+        },
+        "max_replans": {
+          "30": 21
+        },
+        "chunk": {
+          "5": 21
+        },
+        "goal_gap": {
+          "15": 21
+        },
+        "n_ep": {
+          "6": 21
+        }
+      }
+    },
+    "parity_sweep.jsonl": {
+      "n_runs": 154,
+      "methods": [
+        "adajepa",
+        "dtajepa"
+      ],
+      "suites": [
+        "shape"
+      ],
+      "checkpoints": [
+        "push4"
+      ],
+      "seeds": [
+        0
+      ],
+      "settings": {
+        "planner": {
+          "gd": 154
+        },
+        "horizon": {
+          "8": 154
+        },
+        "opt_steps": {
+          "10": 154
+        },
+        "max_replans": {
+          "6": 154
+        },
+        "chunk": {
+          "5": 154
+        },
+        "goal_gap": {
+          "15": 154
+        },
+        "n_ep": {
+          "6": 154
+        }
+      }
+    },
+    "parity_cem.jsonl": {
+      "n_runs": 21,
+      "methods": [
+        "adajepa",
+        "dtajepa",
+        "frozen"
+      ],
+      "suites": [
+        "shape"
+      ],
+      "checkpoints": [
+        "push4"
+      ],
+      "seeds": [
+        0
+      ],
+      "settings": {
+        "planner": {
+          "cem": 21
+        },
+        "horizon": {
+          "8": 21
+        },
+        "opt_steps": {
+          "40": 21
+        },
+        "max_replans": {
+          "4": 21
+        },
+        "chunk": {
+          "5": 21
+        },
+        "goal_gap": {
+          "15": 21
+        },
+        "n_ep": {
+          "4": 21
+        }
+      }
+    },
+    "probe.jsonl": {
+      "n_runs": 7,
+      "methods": [
+        "adajepa",
+        "dtajepa",
+        "frozen"
+      ],
+      "suites": [
+        "shape"
+      ],
+      "checkpoints": [
+        "push4"
+      ],
+      "seeds": [
+        0
+      ],
+      "settings": {
+        "planner": {
+          "gd": 7
+        },
+        "horizon": {
+          "12": 7
+        },
+        "opt_steps": {
+          "15": 7
+        },
+        "max_replans": {
+          "6": 7
+        },
+        "chunk": {
+          "5": 7
+        },
+        "goal_gap": {
+          "25": 7
+        },
+        "n_ep": {
+          "8": 7
+        }
+      }
+    },
+    "probe_maze.jsonl": {
+      "n_runs": 8,
+      "methods": [
+        "frozen"
+      ],
+      "suites": [
+        "dyn",
+        "layout"
+      ],
+      "checkpoints": [
+        "smoke_push"
+      ],
+      "seeds": [
+        0
+      ],
+      "settings": {
+        "planner": {
+          "gd": 8
+        },
+        "horizon": {
+          "6": 8
+        },
+        "opt_steps": {
+          "3": 8
+        },
+        "max_replans": {
+          "2": 8
+        },
+        "chunk": {
+          "5": 8
+        },
+        "goal_gap": {
+          "None": 8
+        },
+        "n_ep": {
+          "2": 8
+        }
+      }
+    }
+  }
+}

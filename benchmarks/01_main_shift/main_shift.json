@@ -1,0 +1,52 @@
+{
+  "protocol": {
+    "planner": "gd",
+    "horizon": 8,
+    "opt_steps": 10,
+    "max_replans": 6,
+    "chunk": 5,
+    "goal_gap": 15,
+    "n_ep": 12,
+    "seeds": [
+      0,
+      1
+    ],
+    "n_runs": 120
+  },
+  "reproduce_cmd": "python -m dtajepa.evaluate --suite all --methods frozen adajepa dtajepa --n_ep 12 --max_replans 6 --opt_steps 10 --horizon 8 --seeds 0 1",
+  "results": {
+    "adajepa": {
+      "success_pct": 42.92,
+      "n_episodes": 480,
+      "n_runs": 40,
+      "by_family_pct": {
+        "dyn": 39.58,
+        "layout": 67.5,
+        "shape": 37.5,
+        "visual": 25.0
+      }
+    },
+    "dtajepa": {
+      "success_pct": 45.21,
+      "n_episodes": 480,
+      "n_runs": 40,
+      "by_family_pct": {
+        "dyn": 40.62,
+        "layout": 70.0,
+        "shape": 32.74,
+        "visual": 40.62
+      }
+    },
+    "frozen": {
+      "success_pct": 42.5,
+      "n_episodes": 480,
+      "n_runs": 40,
+      "by_family_pct": {
+        "dyn": 35.42,
+        "layout": 70.0,
+        "shape": 32.14,
+        "visual": 33.33
+      }
+    }
+  }
+}

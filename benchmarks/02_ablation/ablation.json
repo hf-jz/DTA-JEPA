@@ -1,0 +1,128 @@
+{
+  "protocol": {
+    "planner": "gd",
+    "horizon": 8,
+    "opt_steps": 10,
+    "max_replans": 6,
+    "chunk": 5,
+    "goal_gap": 15,
+    "n_ep": 12,
+    "seeds": [
+      0
+    ],
+    "n_runs": 60
+  },
+  "reproduce_cmd": "python -m dtajepa.evaluate --suite shape --methods dtajepa_fixedk dtajepa_lora dtajepa_nomem dtajepa_nosafe dtajepa_noslow dtajepa_nounc",
+  "results": {
+    "dtajepa_fixedk": {
+      "success_pct": 31.67,
+      "n_episodes": 120,
+      "n_runs": 10,
+      "by_family_pct": {
+        "dyn": 36.11,
+        "shape": 29.76
+      }
+    },
+    "dtajepa_lora": {
+      "success_pct": 34.17,
+      "n_episodes": 120,
+      "n_runs": 10,
+      "by_family_pct": {
+        "dyn": 36.11,
+        "shape": 33.33
+      }
+    },
+    "dtajepa_nomem": {
+      "success_pct": 32.5,
+      "n_episodes": 120,
+      "n_runs": 10,
+      "by_family_pct": {
+        "dyn": 38.89,
+        "shape": 29.76
+      }
+    },
+    "dtajepa_nosafe": {
+      "success_pct": 37.5,
+      "n_episodes": 120,
+      "n_runs": 10,
+      "by_family_pct": {
+        "dyn": 41.67,
+        "shape": 35.71
+      }
+    },
+    "dtajepa_noslow": {
+      "success_pct": 31.67,
+      "n_episodes": 120,
+      "n_runs": 10,
+      "by_family_pct": {
+        "dyn": 36.11,
+        "shape": 29.76
+      }
+    },
+    "dtajepa_nounc": {
+      "success_pct": 31.67,
+      "n_episodes": 120,
+      "n_runs": 10,
+      "by_family_pct": {
+        "dyn": 36.11,
+        "shape": 29.76
+      }
+    }
+  },
+  "adapt_stats": {
+    "dtajepa_lora": {
+      "steps_per_update": 2.124,
+      "steps": 12.742,
+      "depth": 0.0,
+      "anchor_proj": 12.658,
+      "rollback": 0.192,
+      "surprise": 59.09,
+      "lr": 0.001
+    },
+    "dtajepa_nounc": {
+      "steps_per_update": 2.281,
+      "steps": 13.683,
+      "depth": 0.0,
+      "anchor_proj": 13.65,
+      "rollback": 0.075,
+      "surprise": 87.025,
+      "lr": 0.002
+    },
+    "dtajepa_nomem": {
+      "steps_per_update": 2.376,
+      "steps": 14.258,
+      "depth": 0.0,
+      "anchor_proj": 14.242,
+      "rollback": 0.058,
+      "surprise": 104.285,
+      "lr": 0.002
+    },
+    "dtajepa_nosafe": {
+      "steps_per_update": 2.358,
+      "steps": 14.15,
+      "depth": 0.0,
+      "anchor_proj": 0.0,
+      "rollback": 0.0,
+      "surprise": 105.211,
+      "lr": 0.002
+    },
+    "dtajepa_fixedk": {
+      "steps_per_update": 2.281,
+      "steps": 13.683,
+      "depth": 0.0,
+      "anchor_proj": 13.65,
+      "rollback": 0.075,
+      "surprise": 87.025,
+      "lr": 0.002
+    },
+    "dtajepa_noslow": {
+      "steps_per_update": 2.281,
+      "steps": 13.683,
+      "depth": 0.0,
+      "anchor_proj": 13.65,
+      "rollback": 0.075,
+      "surprise": 87.025,
+      "lr": 0.002
+    }
+  }
+}

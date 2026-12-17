@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "note": "External reference numbers, cited as-is from two sibling repositories. They are NOT comparable to the DTA-JEPA suites in this directory: different environments (LIBERO / robosuite / MuJoCo vs a self-contained 2D numpy benchmark), different observation size (224x224 RGB vs 64x64), different model scale (19.88M-7B vs 1.29M) and different evaluation protocols (50 trials/task once vs episode-weighted over 12-480 episodes per method).",
+  "sources": {
+    "roll_jepa": {
+      "repo": "github.com/teee000/Roll-JEPA",
+      "readme": "README.md, section 'LIBERO results'",
+      "date": "2026-12-15",
+      "benchmark": "LIBERO 40 tasks (Goal / Spatial / Object / Long), 50 trials per task, 2,000 trials per checkpoint, seed 8",
+      "method": "one policy jointly trained on 40 tasks; ResNet-18 backbone + 3-layer adapter + recurrent latent predictor; temporally factorized 4-step rollout of 4 actions; predictor dropped at inference",
+      "params_inference_m": 19.88,
+      "params_train_m": 23.18,
+      "results": {
+        "unfreeze_at_30_epoch44": {"overall_pct": 96.70, "goal_pct": 97.60, "spatial_pct": 98.60, "object_pct": 98.60, "long_pct": 92.00, "successes": "1934/2000"},
+        "unfreeze_at_20_epoch44": {"overall_pct": 95.70, "successes": "1914/2000"},
+        "always_frozen_epoch40": {"overall_pct": 93.50, "successes": "1870/2000"},
+        "w_o_future_state_prediction_epoch44": {"overall_pct": 95.40, "successes": "1908/2000"}
+      },
+      "caveats": [
+        "single seed (seed 8) and best-of-12 checkpoint selection per schedule",
+        "no external baseline numbers in the repository",
+        "no LICENSE, requirements.txt, training logs or checkpoints committed"
+      ]
+    },
+    "open_solved_jepa": {
+      "repo": "github.com/vanwayplus/open_solved_jepa",
+      "readme": "README.md, sections 1-2; benchmarks/leaderboard.json",
+      "date": "2026-12-15",
+      "benchmark": "LIBERO 40 tasks, 20-shot (or 10-shot) demos per task, 3 held-out MuJoCo rollouts/task (120 episodes per model)",
+      "method": "Platonic INTACT: ResNet-18 + SpatialSoftmax encoder, tangent-space language alignment over SigLIP, zero-search 4-slot MLP action head (official INTACT IntentActionActor)",
+      "params_trainable_m": 15.29,
+      "latency_ms_eager": 1.83,
+      "results": {
+        "v0_platonic_intact_20shot": {"macro_avg_pct": 51.7, "spatial_pct": 63.3, "object_pct": 73.3, "goal_pct": 53.3, "libero_10_pct": 16.7},
+        "v0_platonic_intact_10shot": {"macro_avg_pct": 57.5, "spatial_pct": 70.0, "object_pct": 73.3, "goal_pct": 66.7, "libero_10_pct": 20.0},
+        "visual_intact_oracle_20shot": {"macro_avg_pct": 38.3},
+        "static_frame_endpoint_align_20shot": {"macro_avg_pct": 17.5}
+      },
+      "published_reference_baselines_same_table": {
+        "openvla_oft": {"macro_avg_pct": 97.1, "demos_per_task": 50, "params_b": 7},
+        "pi0_pi05": {"macro_avg_pct": 95.5, "demos_per_task": 50, "params_b": 3},
+        "openvla": {"macro_avg_pct": 76.5, "demos_per_task": 50, "params_b": 7},
+        "octo": {"macro_avg_pct": 75.1, "demos_per_task": 50, "params_m": 93},
+        "diffusion_policy": {"macro_avg_pct": 71.6, "demos_per_task": 50, "params_m": 25}
+      },
+      "caveats": [
+        "third-party reproduction of an unpublished claim; not the original author's code",
+        "3 rollouts per task, so each task-level percentage moves in 33-point steps",
+        "reports three hard structural limitations (memoryless Markov bottleneck, lexical axis drift, clutter failure)"
+      ]
+    }
+  }
+}

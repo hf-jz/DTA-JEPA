@@ -1,0 +1,117 @@
+{
+  "parity_curves": {
+    "protocol": {
+      "planner": "gd",
+      "horizon": 8,
+      "opt_steps": 10,
+      "max_replans": 30,
+      "chunk": 5,
+      "goal_gap": 15,
+      "n_ep": 6,
+      "seeds": [
+        0
+      ],
+      "n_runs": 21
+    },
+    "results": {
+      "adajepa": {
+        "success_pct": 42.86,
+        "n_episodes": 42,
+        "n_runs": 7,
+        "by_family_pct": {
+          "shape": 42.86
+        }
+      },
+      "dtajepa": {
+        "success_pct": 33.33,
+        "n_episodes": 42,
+        "n_runs": 7,
+        "by_family_pct": {
+          "shape": 33.33
+        }
+      },
+      "frozen": {
+        "success_pct": 30.95,
+        "n_episodes": 42,
+        "n_runs": 7,
+        "by_family_pct": {
+          "shape": 30.95
+        }
+      }
+    }
+  },
+  "parity_sweep": {
+    "protocol": {
+      "planner": "gd",
+      "horizon": 8,
+      "opt_steps": 10,
+      "max_replans": 6,
+      "chunk": 5,
+      "goal_gap": 15,
+      "n_ep": 6,
+      "seeds": [
+        0
+      ],
+      "n_runs": 154
+    },
+    "results": {
+      "adajepa": {
+        "success_pct": 35.5,
+        "n_episodes": 462,
+        "n_runs": 77,
+        "by_family_pct": {
+          "shape": 35.5
+        }
+      },
+      "dtajepa": {
+        "success_pct": 35.28,
+        "n_episodes": 462,
+        "n_runs": 77,
+        "by_family_pct": {
+          "shape": 35.28
+        }
+      }
+    }
+  },
+  "parity_cem": {
+    "protocol": {
+      "planner": "cem",
+      "horizon": 8,
+      "opt_steps": 40,
+      "max_replans": 4,
+      "chunk": 5,
+      "goal_gap": 15,
+      "n_ep": 4,
+      "seeds": [
+        0
+      ],
+      "n_runs": 21
+    },
+    "results": {
+      "adajepa": {
+        "success_pct": 35.71,
+        "n_episodes": 28,
+        "n_runs": 7,
+        "by_family_pct": {
+          "shape": 35.71
+        }
+      },
+      "dtajepa": {
+        "success_pct": 39.29,
+        "n_episodes": 28,
+        "n_runs": 7,
+        "by_family_pct": {
+          "shape": 39.29
+        }
+      },
+      "frozen": {
+        "success_pct": 39.29,
+        "n_episodes": 28,
+        "n_runs": 7,
+        "by_family_pct": {
+          "shape": 39.29
+        }
+      }
+    }
+  }
+}
