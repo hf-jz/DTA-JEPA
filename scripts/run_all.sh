@@ -39,4 +39,9 @@ $PY -m dtajepa.report --in results/raw.jsonl --out results >>"$LOG" 2>&1 || { sa
 for f in results/meta.jsonl results/ablation.jsonl; do
   [ -f $f ] && $PY -m dtajepa.report --in $f --out results/$(basename $f .jsonl) >>"$LOG" 2>&1 || { say "STAGE FAILED -- see log"; exit 1; }
 done
+say "leaderboard + docs artifacts"
+for s in benchmarks/build_leaderboard.py scripts/make_badges.py scripts/archive_protocols.py scripts/render_architecture_diagram.py; do
+  $PY $s >>"$LOG" 2>&1 || { say "STAGE FAILED -- see log"; exit 1; }
+done
+$PY benchmarks/build_leaderboard.py --check >>"$LOG" 2>&1 || { say "STAGE FAILED -- see log"; exit 1; }
 say "ALL DONE"
